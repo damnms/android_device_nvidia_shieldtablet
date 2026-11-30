@@ -19,4 +19,9 @@
          only on the 20-35 min watchdog scan. Android 11 no longer reads the value from the
          frameworks/base overlay. -->
     <bool name="config_wifi_background_scan_support">true</bool>
+    <!-- bcmdhd has no SAE (WPA3). Android 11 otherwise rewrites a saved WPA2 network to
+         SAE-only before connecting when the AP runs WPA2/WPA3 transition mode
+         (ClientModeImpl#updateWifiConfigOnStartConnection), and wpa_supplicant then has no
+         usable AKM left ("Failed to select authenticated key management type"). -->
+    <bool name="config_wifiSaeUpgradeEnabled">false</bool>
 </resources>
