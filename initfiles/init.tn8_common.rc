@@ -57,14 +57,18 @@ on init
     setprop persist.tegra.didim.enable 0
     write /d/tegra_actmon/cpu_emc/avg_act_threshold 50000
 
-service charger /charger
+service charger /system/bin/charger
     class charger
-    seclabel u:r:healthd:s0
-    group input
+    seclabel u:r:charger:s0
+    group system shell graphics input wakelock
 
 on charger
-    setprop persist.sys.usb.config mtp
-    mount ext4 /dev/block/platform/sdhci-tegra.3/by-name/APP /system wait ro
+    # The charger is only detected while the USB gadget is enabled
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor ${ro.vendor.nv.usb.vid}
+    write /sys/class/android_usb/android0/idProduct ${ro.vendor.nv.usb.pid.mtp}
+    write /sys/class/android_usb/android0/functions mtp
+    write /sys/class/android_usb/android0/enable 1
     write /sys/devices/system/cpu/cpuquiet/tegra_cpuquiet/enable 1
     write /sys/devices/system/cpu/cpuquiet/current_governor runnable
     write /sys/devices/system/cpu/cpuquiet/tegra_cpuquiet/no_lp -1
